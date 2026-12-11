@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<title>Final</title>
+<style>
+:root{--p:#7c3aed;--p2:#5b21b6;--bg:#eef2ff;--card:#fff;--ink:#1f2937;--mut:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px}
+#hdr{background:linear-gradient(135deg,var(--p),#4f46e5);color:#fff;padding:18px 16px 14px;border-radius:0 0 18px 18px}
+#hdr h1{margin:0;font-size:22px}
+#hdr p{margin:4px 0 0;font-size:13px;opacity:.9}
+.wrap{max-width:720px;margin:0 auto;padding:14px 12px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+button.subj{display:block;width:100%;text-align:left;border:0;cursor:pointer;font:inherit}
+button.subj h2{margin:0;font-size:17px}
+button.subj div{color:var(--mut);font-size:13px;margin-top:4px}
+.back{background:none;border:0;color:#fff;opacity:.9;font:inherit;cursor:pointer;padding:0 0 6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.tabs button{border:1px solid #ddd6fe;background:#fff;color:var(--p2);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.slide-t{color:var(--p2);font-weight:600;margin:0 0 8px;font-size:15px}
+.sl-num{color:var(--mut);font-size:12px;font-weight:400}
+.p{position:relative;line-height:1.55;margin:0 0 10px}
+.w{cursor:pointer}
+.gloss{display:block;font-size:12px;color:#9ca3af;margin-bottom:1px}
+.note{display:flex;gap:10px;margin:0 0 12px}
+.nn{background:#ede9fe;color:var(--p2);border-radius:999px;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.ref{color:var(--mut);font-size:12px}
+.q{font-weight:600;margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;font:inherit;cursor:pointer}
+.opt.ok{border-color:#16a34a;background:#f0fdf4}
+.opt.no{border-color:#dc2626;background:#fef2f2}
+.small{color:var(--mut);font-size:13px}
+.sheet{position:fixed;inset:auto 0 0 0;background:#fff;border-radius:16px 16px 0 0;padding:16px;box-shadow:0 -4px 20px rgba(0,0,0,.15);max-height:50%;overflow:auto}
+</style>
+</head>
+<body>
+<div id="hdr"><div id="hdr-in"></div></div>
+<div class="wrap" id="app"></div>
+<script src="dict.json.js"></script>
+<script src="d_nm1.js"></script>
+<script src="d_nm2.js"></script>
+<script src="d_nm3.js"></script>
+<script>
+const SUBJECTS={nm:{name:"Nuclear Medicine",lectures:["nm1","nm2","nm3"]}};
+let view="home", tab="learn", arOn=false, qi=0, qsel=null;
+const app=document.getElementById("app"), hdr=document.getElementById("hdr-in");
+const DICT=(window.DICT||{});
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function head(){
+ if(view==="home"){hdr.innerHTML='<h1>Final</h1><p>Semester 8 · Faculty of Radiography</p>';return}
+ if(view.startsWith("subj:")){const s=view.slice(5);hdr.innerHTML='<button class="back" onclick="go(\'home\')">← Subjects</button><h1>'+esc(SUBJECTS[s].name)+'</h1><p>Pick a lecture</p>';return}
+ const L=window.LEC[view.slice(4)];
+ hdr.innerHTML='<button class="back" onclick="go(\'subj:'+L.subject+'\')">← Lectures</button><h1>'+esc(L.title)+'</h1><p>'+L.slides.length+' slides</p>';
+}
+function words(p){
+ return p.split(/(\s+)/).map(w=>{
+  if(!w.trim())return w;
+  const clean=w.toLowerCase().replace(/[^a-z\-]/g,"");
+  return '<span class="w" data-w="'+clean+'">'+esc(w)+'</span>';
+ }).join("");
+}
+function card(s){
+ let h='<div class="card"><p class="slide-t">'+esc(s.t)+' <span class="sl-num">· slide '+s.n+'</span></p>';
+ (s.en||[]).forEach(p=>{h+='<p class="p">'+words(p)+'</p>'});
+ return h+'</div>';
+}
+function notes(L){
+ let h='<div class="card"><p class="slide-t">Notes</p>';
+ (L.notes||[]).forEach((p,i)=>{h+='<div class="note"><div class="nn">'+(i+1)+'</div><div><div>'+esc(p.t)+'</div><div class="ref">slide '+esc(p.n)+'</div></div></div>'});
+ return h+'</div>';
+}
+function recall(L){
+ let h='<div class="card"><p class="slide-t">Recall</p>';
+ (L.recall||[]).forEach((q,i)=>{h+='<div class="note"><div class="nn">'+(i+1)+'</div><div><div class="q">'+esc(q.q)+'</div><details><summary class="small">Show model answer</summary><div>'+esc(q.a)+'</div></details></div></div>'});
+ return h+'</div>';
+}
+function quiz(L){
+ const q=(L.quiz||[])[qi];
+ if(!q)return '<div class="card">No quiz.</div>';
+ let h='<div class="card"><p class="slide-t">Quiz · '+(qi+1)+' of '+L.quiz.length+'</p><p class="q">'+esc(q.q)+'</p>';
+ q.o.forEach((o,j)=>{let cls="opt"; if(qsel!==null){if(j===q.a)cls+=" ok"; else if(j===qsel)cls+=" no"}
+  h+='<button class="'+cls+'" onclick="pick('+j+')">'+esc(o)+'</button>'});
+ if(qsel!==null)h+='<p class="small">'+esc(q.w||"")+'</p><button class="opt" onclick="nextQ()">Next</button>';
+ return h+'</div>';
+}
+function pick(j){qsel=j;render()}
+function nextQ(){qi=(qi+1)%window.LEC[view.slice(4)].quiz.length;qsel=null;render()}
+function lec(){
+ const L=window.LEC[view.slice(4)];
+ let h='<div class="tabs"><button class="'+(tab==="learn"?"on":"")+'" onclick="setTab(\'learn\')">Learn</button>'+
+  '<button class="'+(tab==="notes"?"on":"")+'" onclick="setTab(\'notes\')">Notes</button>'+
+  '<button class="'+(tab==="recall"?"on":"")+'" onclick="setTab(\'recall\')">Recall</button>'+
+  '<button class="'+(tab==="quiz"?"on":"")+'" onclick="setTab(\'quiz\')">Quiz</button>'+
+  '<button class="'+(arOn?"on":"")+'" onclick="toggleAR()">AR</button></div>';
+ if(tab==="learn")h+=L.slides.map(card).join("");
+ if(tab==="notes")h+=notes(L);
+ if(tab==="recall")h+=recall(L);
+ if(tab==="quiz")h+=quiz(L);
+ return h;
+}
+function setTab(t){tab=t;render()}
+function toggleAR(){arOn=!arOn;render()}
+function go(v){view=v;tab="learn";qi=0;qsel=null;render();window.scrollTo(0,0)}
+function render(){
+ head();
+ if(view==="home"){
+  let h="";
+  Object.keys(SUBJECTS).forEach(s=>{const S=SUBJECTS[s];h+='<button class="card subj" onclick="go(\'subj:'+s+'\')"><h2>'+esc(S.name)+'</h2><div>'+S.lectures.length+' lectures</div></button>'});
+  app.innerHTML=h;
+ } else if(view.startsWith("subj:")){
+  const s=view.slice(5);
+  app.innerHTML=SUBJECTS[s].lectures.map(id=>{const L=window.LEC[id];return '<button class="card subj" onclick="go(\'lec:'+id+'\')"><h2>'+esc(L.title)+'</h2><div>'+L.slides.length+' slides · '+L.quiz.length+' quiz · '+L.recall.length+' recall</div></button>'}).join("");
+ } else {
+  app.innerHTML=lec();
+ }
+}
+document.addEventListener("click",function(e){
+ const w=e.target.closest(".w");
+ if(w&&arOn&&view.startsWith("lec:")){
+  if(w.dataset.done)return;
+  const g=DICT[w.dataset.w];
+  if(!g)return;
+  const s=document.createElement("span");
+  s.className="gloss"; s.textContent=g;
+  w.parentNode.insertBefore(s,w);
+  w.dataset.done="1";
+ }
+});
+render();
+</script>
+</body>
+</html>
