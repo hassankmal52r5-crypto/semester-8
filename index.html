@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Final">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="Final">
 <title>Final</title>
 <style>
 :root{--p:#7c3aed;--p2:#5b21b6;--bg:#eef2ff;--card:#fff;--ink:#1f2937;--mut:#6b7280}
@@ -174,6 +181,58 @@ function openSheet(txt){
   '<button class="opt" onclick="document.getElementById(\'sheet\').remove()">Close</button>';
 }
 render();
+</script>
+
+<script>
+/* Installable + offline: register the service worker and show download progress. */
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  var chip = null, hideTimer = null;
+  function show(text, sticky) {
+    if (!chip) {
+      chip = document.createElement("div");
+      chip.id = "final-offline-chip";
+      chip.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:99999;" +
+        "background:rgba(31,41,55,.92);color:#fff;font:500 12.5px/1.4 system-ui,-apple-system,sans-serif;" +
+        "padding:7px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;" +
+        "transition:opacity .4s ease;opacity:1;max-width:92vw;text-align:center";
+      document.body.appendChild(chip);
+    }
+    chip.textContent = text;
+    chip.style.opacity = "1";
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    if (!sticky) hideTimer = setTimeout(function () {
+      if (chip) chip.style.opacity = "0";
+      hideTimer = setTimeout(function () { if (chip) { chip.remove(); chip = null; } }, 500);
+    }, 4500);
+  }
+  navigator.serviceWorker.addEventListener("message", function (e) {
+    var d = e.data || {};
+    if (d.type === "offline-progress") {
+      var pct = d.total ? Math.round((d.done / d.total) * 100) : 0;
+      if (pct < 100) show("Saving for offline… " + pct + "%", true);
+    } else if (d.type === "offline-ready") {
+      show("Saved for offline ✓", false);
+    }
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+    if (reg) { try { reg.update(); } catch (e) {} }
+    navigator.serviceWorker.ready.then(function (r) {
+      if (r && r.active) r.active.postMessage("final-status");
+    });
+  }).catch(function () {});
+  // home-screen shortcuts: ./?go=subj:nm opens that subject directly
+  var m = /[?&]go=([^&]+)/.exec(location.search);
+  if (m && typeof go === "function") {
+    try { go(decodeURIComponent(m[1])); } catch (e) {}
+  }
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadController) return;
+    var k = "final_rl", t = +sessionStorage.getItem(k) || 0;
+    if (Date.now() - t > 30000) { sessionStorage.setItem(k, Date.now()); location.reload(); }
+  });
+})();
 </script>
 </body>
 </html>
