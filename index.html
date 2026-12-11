@@ -74,6 +74,9 @@ function card(s){
  let h='<div class="card sec'+(on?' show-ar':'')+'" data-n="'+s.n+'">'+
   '<div class="sechead"><h3>'+esc(s.t)+' <span class="sl-num">· slide '+s.n+'</span></h3>'+
   '<button class="langbtn'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="Arabic translation" onclick="toggleCard('+s.n+')"><span class="knob">'+(on?'ع':'EN')+'</span></button></div>';
+ (s.en||[]).forEach(p=>{h+='<p class="p">'+words(p)+'</p>'});
+ return h+'</div>';
+}
 function notes(L){
  let h='<div class="card"><p class="slide-t">Notes</p>';
  (L.notes||[]).forEach((p,i)=>{h+='<div class="note"><div class="nn">'+(i+1)+'</div><div><div>'+esc(p.t)+'</div><div class="ref">slide '+esc(p.n)+'</div></div></div>'});
