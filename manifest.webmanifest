@@ -1,0 +1,58 @@
+{
+  "id": "./final",
+  "name": "Final — Semester 8",
+  "short_name": "Final",
+  "description": "Semester 8 study app: Nuclear Medicine, Pathology and Medical Imaging lectures with flashcards, quizzes and figures. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#eef2ff",
+  "theme_color": "#7c3aed",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nuclear Medicine",
+      "short_name": "Nuclear",
+      "url": "./?go=subj:nm"
+    },
+    {
+      "name": "Pathology",
+      "short_name": "Path",
+      "url": "./?go=subj:path"
+    },
+    {
+      "name": "Medical information",
+      "short_name": "MI",
+      "url": "./?go=subj:mi"
+    }
+  ]
+}
