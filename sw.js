@@ -4,8 +4,8 @@ const CACHE = "final-" + VERSION;
 
 /* App shell: cached during install, so the app opens with no connection. */
 const SHELL = [
-  "./", "index.html", "manifest.webmanifest", "dict.json.js", "icon-192.png", "icon-512.png",
-  "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png"
+  "./", "index.html", "manifest.webmanifest", "dict.json.js", "icon-192.svg", "icon-512.svg",
+  "icon-maskable-512.svg"
 ];
 
 /* Lecture content and figures: downloaded in the background after install,
