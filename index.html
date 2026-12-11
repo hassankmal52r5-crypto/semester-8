@@ -73,7 +73,7 @@ function words(p){
  }).join("");
 }
 function card(s){
- const on=arCards.has(s.n);
+ const on=arCards.has(view.slice(4)+':'+s.n);
  let h='<div class="card sec'+(on?' show-ar':'')+'" data-n="'+s.n+'">'+
   '<div class="sechead"><h3>'+esc(s.t)+' <span class="sl-num">· slide '+s.n+'</span></h3>'+
   '<button class="langbtn'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="Arabic translation" onclick="toggleCard('+s.n+')"><span class="knob">'+(on?'ع':'EN')+'</span></button></div>';
@@ -118,7 +118,7 @@ function lec(){
  return h;
 }
 function setTab(t){tab=t;render()}
-function toggleCard(n){ if(arCards.has(n))arCards.delete(n); else arCards.add(n); render() }
+function toggleCard(n){ const k=view.slice(4)+':'+n; if(arCards.has(k))arCards.delete(k); else arCards.add(k); render() }
 function go(v){view=v;tab="learn";qi=0;qsel=null;render();window.scrollTo(0,0)}
 function render(){
  head();
@@ -146,7 +146,7 @@ document.addEventListener("click",function(e){
  if(!view.startsWith("lec:"))return;
  const cardEl=e.target.closest(".card[data-n]");
  if(!cardEl)return;
- if(!arCards.has(+cardEl.dataset.n))return;
+ if(!arCards.has(view.slice(4)+':'+cardEl.dataset.n))return;
  const sel=window.getSelection();
  const selTxt=sel?sel.toString().trim():"";
  if(selTxt){
