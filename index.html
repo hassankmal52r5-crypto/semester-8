@@ -34,6 +34,11 @@ button.subj div{color:var(--mut);font-size:13px;margin-top:4px}
 .opt.ok{border-color:#16a34a;background:#f0fdf4}
 .opt.no{border-color:#dc2626;background:#fef2f2}
 .small{color:var(--mut);font-size:13px}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ars{display:flex;align-items:center;gap:6px;border:1px solid #ddd6fe;background:#fff;color:var(--p2);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;flex:none}
+.ars .dot{width:10px;height:10px;border-radius:50%;background:#e5e7eb;display:inline-block}
+.ars.on{background:var(--p);color:#fff;border-color:var(--p)}
+.ars.on .dot{background:#a7f3d0}
 .sheet{position:fixed;inset:auto 0 0 0;background:#fff;border-radius:16px 16px 0 0;padding:16px;box-shadow:0 -4px 20px rgba(0,0,0,.15);max-height:50%;overflow:auto}
 </style>
 </head>
@@ -46,7 +51,7 @@ button.subj div{color:var(--mut);font-size:13px;margin-top:4px}
 <script src="d_nm3.js"></script>
 <script>
 const SUBJECTS={nm:{name:"Nuclear Medicine",lectures:["nm1","nm2","nm3"]}};
-let view="home", tab="learn", arOn=false, qi=0, qsel=null;
+let view="home", tab="learn", arCards=new Set(), qi=0, qsel=null;
 const app=document.getElementById("app"), hdr=document.getElementById("hdr-in");
 const DICT=(window.DICT||{});
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
@@ -64,7 +69,9 @@ function words(p){
  }).join("");
 }
 function card(s){
- let h='<div class="card"><p class="slide-t">'+esc(s.t)+' <span class="sl-num">· slide '+s.n+'</span></p>';
+ const on=arCards.has(s.n);
+ let h='<div class="card" data-n="'+s.n+'"><div class="chead"><p class="slide-t">'+esc(s.t)+' <span class="sl-num">· slide '+s.n+'</span></p>'+
+  '<button class="ars'+(on?" on":"")+'" onclick="toggleCard('+s.n+')" title="Arabic gloss">'+'<span class="dot"></span> AR'+'</button></div>';
  (s.en||[]).forEach(p=>{h+='<p class="p">'+words(p)+'</p>'});
  return h+'</div>';
 }
@@ -95,7 +102,7 @@ function lec(){
   '<button class="'+(tab==="notes"?"on":"")+'" onclick="setTab(\'notes\')">Notes</button>'+
   '<button class="'+(tab==="recall"?"on":"")+'" onclick="setTab(\'recall\')">Recall</button>'+
   '<button class="'+(tab==="quiz"?"on":"")+'" onclick="setTab(\'quiz\')">Quiz</button>'+
-  '<button class="'+(arOn?"on":"")+'" onclick="toggleAR()">AR</button></div>';
+  '</div>';
  if(tab==="learn")h+=L.slides.map(card).join("");
  if(tab==="notes")h+=notes(L);
  if(tab==="recall")h+=recall(L);
@@ -103,7 +110,7 @@ function lec(){
  return h;
 }
 function setTab(t){tab=t;render()}
-function toggleAR(){arOn=!arOn;render()}
+function toggleCard(n){ if(arCards.has(n))arCards.delete(n); else arCards.add(n); render() }
 function go(v){view=v;tab="learn";qi=0;qsel=null;render();window.scrollTo(0,0)}
 function render(){
  head();
@@ -118,18 +125,41 @@ function render(){
   app.innerHTML=lec();
  }
 }
+function glossWord(w){
+ if(!w||w.dataset.done)return;
+ const g=DICT[w.dataset.w];
+ if(!g)return;
+ const s=document.createElement("span");
+ s.className="gloss"; s.textContent=g;
+ w.parentNode.insertBefore(s,w);
+ w.dataset.done="1";
+}
 document.addEventListener("click",function(e){
- const w=e.target.closest(".w");
- if(w&&arOn&&view.startsWith("lec:")){
-  if(w.dataset.done)return;
-  const g=DICT[w.dataset.w];
-  if(!g)return;
-  const s=document.createElement("span");
-  s.className="gloss"; s.textContent=g;
-  w.parentNode.insertBefore(s,w);
-  w.dataset.done="1";
+ if(!view.startsWith("lec:"))return;
+ const cardEl=e.target.closest(".card[data-n]");
+ if(!cardEl)return;
+ if(!arCards.has(+cardEl.dataset.n))return;
+ const sel=window.getSelection();
+ const selTxt=sel?sel.toString().trim():"";
+ if(selTxt){
+  const n=selTxt.split(/\s+/).length;
+  if(n>2){ openSheet(selTxt); return; }
+  cardEl.querySelectorAll(".w").forEach(w=>{
+    if(w.textContent.trim()===selTxt.split(/\s+/)[0]||selTxt.includes(w.textContent.trim()))glossWord(w);
+  });
+  return;
  }
+ const w=e.target.closest(".w");
+ if(w)glossWord(w);
 });
+function openSheet(txt){
+ let s=document.getElementById("sheet");
+ if(!s){s=document.createElement("div");s.id="sheet";s.className="sheet";document.body.appendChild(s)}
+ const g=DICT[txt.toLowerCase()]||"";
+ s.innerHTML='<div class="small">Selection</div><div style="font-weight:600;margin:6px 0">'+esc(txt)+'</div>'+
+  (g?'<div>'+esc(g)+'</div>':'<div class="small">No entry in the dictionary.</div>')+
+  '<button class="opt" onclick="document.getElementById(\'sheet\').remove()">Close</button>';
+}
 render();
 </script>
 </body>
