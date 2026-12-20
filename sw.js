@@ -1,5 +1,5 @@
 /* Final (semester-8) service worker — makes the app installable and usable offline. */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "final-" + VERSION;
 
 /* App shell: cached during install, so the app opens with no connection. */
